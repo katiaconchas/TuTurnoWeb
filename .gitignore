@@ -67,3 +67,9 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Nunca subir claves de servicio
+auth.json
+*.serviceaccount.json
+serviceaccount*.json
+*.private-key.json
