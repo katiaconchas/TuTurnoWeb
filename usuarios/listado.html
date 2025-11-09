@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuTurno - Listado usuarios</title>
+
+  <link rel="stylesheet" href="../components/styleheader.css">
+  <link rel="stylesheet" href="./listado.css">
+
+
+<!-- módulos -->
+<script type="module" src="../scripts/firebaseconect.js"></script>
+<script type="module" src="../components/header-loader.js"></script>
+
+<!-- 👇 tu JS de la página (mismo folder) -->
+<script type="module" src="./listado.js"></script>
+
+</head>
+
+<body>
+  <div id="header-container"></div>
+  <main class="container">
+    <h1>Usuarios - Listado usuarios</h1>
+    <!--Filtro y búsqueda-->
+    <div class="toolbar" style="display: flex;gap: .75rem; align-items: center;flex-wrap: wrap; margin: .5rem 0 1rem;">
+      <label>Rol:
+        <select id="filtro-rol">
+          <option value="todos">Todos</option>
+          <option value="admin">Administrador</option>
+          <option value="recursos humanos">Recursos humanos</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="trabajador">Trabajador</option>
+        </select>
+      </label>
+      <input id="busqueda" type="search" placeholder="Buscar por nombre o DNI" style="padding: .5rem .75rem; min-width: 280px; border: 1px solid #e5e7eb; border-radius: .5rem;">
+      <!--Boton exportar-->
+      <button id="btn-excel">Exportar Excel</button>
+      <button id="btn-pdf">Exportar PDF</button>
+    </div>
+    <!--Tabla-->
+    <!--Tabla-->
+    <div class="table-wrap">
+      <table class="tt-table">
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-usuarios"></tbody>
+      </table>
+    </div>
+
+  </main>
+  <script>
+  // Config header y barra menú
+  const isInSubdir = location.pathname.split('/').filter(Boolean).length > 1;
+  const base = isInSubdir ? '../' : '';
+  const headerPath = base + 'components/header.html';
+
+  console.log('[HeaderLoader] base:', base, 'path:', headerPath);
+
+  (async () => {
+    try {
+      const r = await fetch(headerPath, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.statusText);
+      const html = await r.text();
+
+      const mount = document.getElementById('header-container');
+      if (!mount) throw new Error('No existe #header-container');
+
+      mount.innerHTML = html;
+
+      if (typeof window.initHeader !== 'function') {
+        console.error('initHeader no está definido. ¿Cargaste components/header.js con defer?');
+      } else {
+        window.initHeader();
+        console.log('[HeaderLoader] Header inicializado OK');
+      }
+    } catch (err) {
+      console.error('[HeaderLoader] Error:', err);
+    }
+  })();
+</script>
+
+<!-- Librerías para exportar -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+<!-- Lógica: snapshot + filtros + export -->
+<script type="module">
+  // 👇 OJO con la ruta. Si `listado.html` está en la misma carpeta que `scripts/`, usa ./scripts/...
+  // Si `listado.html` está en una subcarpeta, cambia a ../scripts/...
+  import { db } from "../scripts/firebaseconect.js";
+
+  import {
+    collection, onSnapshot, query, orderBy, limit
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+  const tbody      = document.getElementById("tbody-usuarios");
+  const filtroRol  = document.getElementById("filtro-rol");
+  const inputBusca = document.getElementById("busqueda");
+  const btnExcel   = document.getElementById("btn-excel");
+  const btnPdf     = document.getElementById("btn-pdf");
+
+  let allUsers = [];
+  let view = [];
+
+  // ✅ Orden por RUT (campo tal como lo guardas)
+  const q = query(
+    collection(db, "usuarios"),
+    orderBy("rut", "asc"),
+    limit(5000)
+  );
+
+  onSnapshot(q, (snap) => {
+    allUsers = snap.docs.map(d => {
+      const u = d.data() || {};
+      const nombreCompleto = `${(u.nombres || "").trim()} ${(u.apellidos || "").trim()}`.trim();
+      return {
+        uid: d.id,                           // no se muestra, pero lo dejamos por si lo usas
+        nombre: nombreCompleto,              // <- nombre unido
+        correo: u.correo ?? "",
+        rut: u.rut ?? "",
+        rol: u.rol ?? "trabajador",
+        estado: u.estado ?? "activo"
+      };
+    });
+    aplicarFiltrosYRender();
+  });
+
+  // Helpers
+  const norm    = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const normRut = (s) => String(s || "").replace(/[.\-]/g, "").toLowerCase();
+
+  function aplicarFiltrosYRender(){
+    const rol   = filtroRol.value;
+    const term  = norm(inputBusca.value.trim());
+    const termRut = inputBusca.value.trim().toLowerCase().replace(/[.\-]/g, "");
+
+    // 1) rol
+    let data = rol === "todos" ? allUsers : allUsers.filter(u => u.rol === rol);
+
+    // 2) búsqueda (nombre unido / rut / correo)
+    if (term || termRut) {
+      data = data.filter(u => {
+        const byName  = term && norm(u.nombre).includes(term);  // ✅ antes mirabas u.nombres/u.apellidos
+        const byRut   = termRut && normRut(u.rut).includes(termRut);
+        const byCorreo = term && norm(u.correo).includes(term);
+        return byName || byRut || byCorreo;
+      });
+    }
+
+    // 3) orden estable por rut y luego nombre
+    data.sort((a, b) => {
+      const r = (a.rut || "").localeCompare(b.rut || "", "es");
+      return r !== 0 ? r : (a.nombre || "").localeCompare(b.nombre || "", "es");
+    });
+
+    view = data;
+    renderTabla(view);
+  }
+
+  function renderTabla(rows){
+    if (!tbody) return;
+    if (!rows.length){
+      // ✅ había un typo: style?" -> style="
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:.8rem;color:#6b7280;">Sin resultados</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(u => `
+      <tr>
+        <td>${u.rut || "—"}</td>
+        <td>${u.nombre}</td>
+        <td>${u.correo || "—"}</td>
+        <td>${u.rol}</td>
+        <td>${u.estado}</td>
+      </tr>
+    `).join("");
+  }
+
+  // Listeners (con pequeño debounce)
+  let t;
+  inputBusca.addEventListener("input", () => { clearTimeout(t); t = setTimeout(aplicarFiltrosYRender, 150); });
+  filtroRol.addEventListener("change", aplicarFiltrosYRender);
+
+  // Exportar Excel
+  btnExcel.addEventListener("click", () => {
+    if (!view.length) { alert("No hay datos para exportar"); return; }
+    const rows = view.map(u => ({
+      DNI: u.rut, Nombre: u.nombre, Correo: u.correo,
+      Rol: u.rol, Estado: u.estado || ""
+    }));
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, "Usuarios");
+    const tag = filtroRol.value === "todos" ? "todos" : filtroRol.value.replace(/\s+/g, "_");
+    XLSX.writeFile(wb, `usuarios_${tag}.xlsx`);
+  });
+
+  // Exportar PDF
+  btnPdf.addEventListener("click", () => {
+    if (!view.length) { alert("No hay datos para exportar"); return; }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "landscape" });
+    doc.text(`Usuarios (${filtroRol.value})`, 14, 12);
+    doc.autoTable({
+      startY: 18,
+      head: [["DNI","Nombre","Correo","Rol","Estado"]],
+      body: view.map(u => [u.rut || "—", u.nombre, u.correo || "—", u.rol, u.estado || "—"]),
+      styles: { fontSize: 9 }
+    });
+    const tag = filtroRol.value === "todos" ? "todos" : filtroRol.value.replace(/\s+/g, "_");
+    doc.save(`usuarios_${tag}.pdf`);
+  });
+</script>
+
+
+</body>
+</html>

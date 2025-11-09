@@ -1,0 +1,113 @@
+/* ====== Crear supervisor (solo estilos, sin tocar la lógica) ====== */
+:root{
+  --border:#e5e7eb;
+  --text:#111827;
+  --muted:#6b7280;
+  --bg:#ffffff;
+  --brand:#10b981;        /* Esmeralda */
+  --brand-600:#059669;
+  --shadow:0 10px 30px rgba(17,24,39,.08);
+  
+}
+
+*{ box-sizing:border-box; }
+body{ font-family:system-ui, Arial, sans-serif; 
+  color:var(--text); 
+  margin:0; 
+  }
+
+/* Contenedor general de la vista */
+main.container{
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 20px 20px 56px;
+  
+}
+
+/* Título */
+main.container > h1{
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 10px 0 18px;
+  font-weight: 800;
+}
+
+/* Tarjeta del formulario */
+#form-crear.card{
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 18px;
+}
+
+/* Grid de campos: 2 columnas en desktop, 1 en móvil */
+#form-crear .grid{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 16px 20px;
+}
+@media (max-width: 720px){
+  #form-crear .grid{ grid-template-columns: 1fr; }
+}
+
+/* Campo */
+#form-crear .field{
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#form-crear .field label{ font-weight: 600; }
+
+/* Inputs y selects */
+#form-crear .field input,
+#form-crear .field select{
+  width: 100%;
+  height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+/* Acciones */
+#form-crear .actions{
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+#form-crear .actions #btn-crear{
+  padding: .7rem 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: filter .15s ease, transform .05s ease, opacity .2s ease;
+}
+#form-crear .actions #btn-crear:hover{ filter: brightness(.98); }
+#form-crear .actions #btn-crear:active{ transform: translateY(1px); }
+#form-crear .actions #btn-crear:disabled{ opacity:.6; cursor:not-allowed; }
+
+/* Mensajes */
+#msg.msg{
+  margin-top: 6px;
+  font-size: 14px;
+  padding: .6rem .75rem;
+  border-radius: .6rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+#msg.msg.ok{
+  color:#065f46; background:#d1fae5; border-color:#a7f3d0;
+}
+#msg.msg.error{
+  color:#991b1b; background:#fee2e2; border-color:#fecaca;
+}

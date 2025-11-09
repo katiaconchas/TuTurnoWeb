@@ -1,0 +1,227 @@
+:root{
+  --border:#e5e7eb;
+  --bg-head:#f9fafb;
+  --text:#111827;
+  --pill-ok-bg:#dcfce7;
+  --pill-ok-text:#166534;
+  --pill-off-bg:#f3f4f6;
+  --pill-off-text:#374151;
+}
+*{box-sizing:border-box}
+body{font-family:system-ui,Arial,sans-serif;color:var(--text);margin:0}
+.container{padding:24px;max-width:1100px;margin:auto}
+.title{font-size:22px;margin:0 0 12px}
+.status{margin:0 0 16px;color:#6b7280}
+
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:8px 10px;border:1px solid var(--border);font-size:14px}
+.table thead{background:var(--bg-head)}
+
+.avatar{width:40px;height:40px;border-radius:9999px;object-fit:cover}
+.pill{padding:2px 8px;border-radius:9999px;font-size:12px;display:inline-block}
+.pill.ok{background:var(--pill-ok-bg);color:var(--pill-ok-text)}
+.pill.off{background:var(--pill-off-bg);color:var(--pill-off-text)}
+.capitalize{text-transform:capitalize}
+
+/* ====== Layout general ====== */
+main.container{
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 20px 48px;
+}
+
+h1{
+  font-size: 28px;
+  margin: 8px 0 14px;
+  font-weight: 800;
+}
+
+/* ====== Toolbar ====== */
+.toolbar{
+  display:flex;
+  gap:.75rem;
+  align-items:center;
+  flex-wrap:wrap;
+  margin:.5rem 0 1rem;
+}
+
+.toolbar label{
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  font-weight:600;
+}
+
+.toolbar select,
+.toolbar input[type="search"],
+.toolbar button{
+  padding:.55rem .8rem;
+  border:1px solid #e5e7eb;
+  border-radius:.6rem;
+  font-size:14px;
+  line-height:1.2;
+  background:#fff;
+}
+
+.toolbar button{
+  cursor:pointer;
+  border-color:#d1d5db;
+}
+
+.toolbar button:hover{
+  background:#f3f4f6;
+}
+
+/* ====== Tabla ====== */
+.table-wrap{
+  width:100%;
+  overflow:auto;           /* scroll horizontal en pantallas pequeñas */
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  background:#fff;
+  box-shadow: 0 2px 8px rgba(17,24,39,0.05);
+}
+
+.tt-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  min-width:720px;         /* evita que todo se aplaste */
+  font-size:14px;
+  color:#111827;
+}
+
+.tt-table thead th{
+  position:sticky; top:0;
+  background:#f9fafb;
+  z-index:1;
+  text-align:left;
+  font-weight:700;
+  padding:12px 14px;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.tt-table tbody td{
+  padding:12px 14px;
+  border-bottom:1px solid #f3f4f6;
+  vertical-align:top;
+}
+
+.tt-table tbody tr:nth-child(odd){
+  background:#fcfcfd;      /* zebra suave */
+}
+
+.tt-table tbody tr:hover{
+  background:#f5f7ff;      /* hover suave */
+}
+
+/* columnas más angostas si hace falta */
+.tt-table td:nth-child(1),  /* DNI */
+.tt-table td:nth-child(4),  /* Rol */
+.tt-table td:nth-child(5){  /* Estado */
+  white-space:nowrap;
+}
+
+.tt-table td:nth-child(3){  /* Correo */
+  max-width: 340px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* responsive: reduce padding en móviles */
+@media (max-width: 640px){
+  .tt-table thead th,
+  .tt-table tbody td{
+    padding:10px 12px;
+  }
+}
+
+/* Menú flotante (3 puntos) */
+.table-wrap{ position: relative; }
+.table-actions{
+  position: absolute; top: -12px; right: -8px; z-index: 10;
+}
+.kebab{
+  border: 1px solid #e5e7eb; background:#fff; border-radius: 10px; padding:6px 10px; cursor:pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+.kebab-menu{
+  position: absolute; right:0; margin-top:6px; background:#fff; border:1px solid #e5e7eb; border-radius:12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.08); padding:6px; min-width: 190px;
+}
+.kebab-menu.hidden{ display:none; }
+.kebab-menu button{
+  width:100%; text-align:left; padding:8px 12px; border-radius:8px; background:transparent; border:none; cursor:pointer;
+}
+.kebab-menu button:hover{ background:#f3f4f6; }
+
+/* Columna de acciones por fila */
+.cell-actions .row-kebab{
+  border:none; background:transparent; cursor:pointer; font-size:18px; line-height:1; padding:4px 8px;
+}
+
+/* Drawer lateral */
+.drawer{
+  position: fixed; right:0; top:0; height:100%; width:360px; background:#fff; border-left:1px solid #e5e7eb;
+  box-shadow: -8px 0 24px rgba(0,0,0,.08); display:flex; flex-direction:column; z-index:1200;
+}
+.drawer.hidden{ display:none; }
+.drawer-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #eee; }
+.icon-btn{ border:none; background:transparent; cursor:pointer; font-size:18px; }
+.drawer-body{ padding:12px 14px; overflow:auto; }
+
+/* Columnas “detalle” ocultas por defecto */
+.tt-table th.col-detalle,
+.tt-table td.col-detalle{ display:none; }
+
+/* Modo tabla completa: mostrar todo */
+.tt-table.full th.col-detalle,
+.tt-table.full td.col-detalle{ display:table-cell; }
+
+/* Quitar scroll horizontal del contenedor de la tabla */
+.table-wrap { overflow-x: hidden !important; }
+
+/* Asegurar que la tabla no fuerce ancho mayor al contenedor */
+.tt-table { width: 100%; table-layout: auto; display: table !important; }
+
+/* Botón kebab por fila */
+.tt-ctl-row{
+  border: none; background: transparent; cursor: pointer;
+  font-size: 18px; line-height: 1; padding: 4px 8px; border-radius: 8px;
+}
+.tt-ctl-row:hover{ background: #f3f4f6; }
+
+/* Drawer (panel lateral) */
+.tt-ctl-drawer{
+  position: fixed; right:0; top:0; height:100%; width:360px; background:#fff; border-left:1px solid #e5e7eb;
+  box-shadow: -8px 0 24px rgba(0,0,0,.08); display:flex; flex-direction:column; z-index:1200;
+}
+.tt-ctl-drawer.hidden{ display:none; }
+.tt-ctl-drawer-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #eee; }
+.tt-ctl-icon{ border:none; background:transparent; cursor:pointer; font-size:18px; }
+.tt-ctl-drawer-body{ padding:12px 14px; overflow:auto; }
+
+
+/* Sin scroll horizontal */
+.table-wrap { overflow-x: hidden !important; }
+
+/* Asegura que la tabla no “rompa” el ancho del contenedor */
+.tt-table { width: 100%; table-layout: auto; }
+
+/* Botón por fila */
+.tt-ctl-row{
+  border: none; background: transparent; cursor: pointer;
+  font-size: 18px; line-height: 1; padding: 4px 8px; border-radius: 8px;
+}
+.tt-ctl-row:hover{ background: #f3f4f6; }
+
+/* Drawer */
+.tt-ctl-drawer{
+  position: fixed; right:0; top:0; height:100%; width:360px; background:#fff; border-left:1px solid #e5e7eb;
+  box-shadow: -8px 0 24px rgba(0,0,0,.08); display:flex; flex-direction:column; z-index:1200;
+}
+.tt-ctl-drawer.hidden{ display:none; }
+.tt-ctl-drawer-head{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid #eee; }
+.tt-ctl-icon{ border:none; background:transparent; cursor:pointer; font-size:18px; }
+.tt-ctl-drawer-body{ padding:12px 14px; overflow:auto; }

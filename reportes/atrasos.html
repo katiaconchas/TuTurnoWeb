@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuTurno - Atrasos</title>
+
+  <!-- CSS del header disponible para TODAS las páginas -->
+  <link rel="stylesheet" href="/styleheader.css" />
+
+  <!-- JS del header (defer para que cargue después del HTML) -->
+  <script src="/components/header.js" defer></script>
+  <script type="module" src="/components/header-loader.js"></script>
+
+</head>
+<body>
+  <!-- Contenedor donde se inyecta el header -->
+  <div id="header-container"></div>
+
+  <main>
+    <h1>Reportes - Atrasos</h1>
+  </main>
+
+  <script>
+  // Detecta si estás dentro de una subcarpeta (p.ej. /pages/sobre.html)
+  const isInSubdir = location.pathname.split('/').filter(Boolean).length > 1;
+
+  // Ajusta rutas según dónde esté la página actual
+  const base = isInSubdir ? '../' : '';
+  const headerPath = base + '/components/header.html';
+
+  console.log('[HeaderLoader] base:', base, 'path:', headerPath);
+
+  (async () => {
+    try {
+      const r = await fetch(headerPath, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.statusText);
+      const html = await r.text();
+
+      const mount = document.getElementById('header-container');
+      if (!mount) throw new Error('No existe #header-container');
+
+      mount.innerHTML = html;
+
+      if (typeof window.initHeader !== 'function') {
+        console.error('initHeader no está definido. ¿Cargaste components/header.js con defer?');
+      } else {
+        window.initHeader();
+        console.log('[HeaderLoader] Header inicializado OK');
+      }
+    } catch (err) {
+      console.error('[HeaderLoader] Error:', err);
+    }
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Monserrat', sans-serif;
+}
+
+body{
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #E5E7EB, #14B8A6);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-size: cover;
+  display: flex;
+  flex-direction: column;    
+  justify-content: center;   
+  align-items: center;       
+  gap: 12px;                   
+}
+
+/* quita empuje visual por márgenes de títulos */
+h1, h2, h3, p { margin: 0; }
+
+.container{
+    background-color: #E5E7EB;
+    border-radius: 30px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+    position: relative;
+    overflow: hidden;
+    width: 768px;
+    max-width: 100%;
+    min-width: 480px;
+}
+
+.container p{
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.3px;
+    margin: 15px 0 0.10px;
+}
+
+.container span{
+    font-size: 12px;
+}
+
+.container a{
+    color: #333;
+    font-size: 13px;
+    text-decoration: none;
+    margin: 15px 0 10px;
+}
+
+.container button{
+    background-color: #14B8A6;
+    color: #111827;
+    font-size: 12px;
+    padding: 10px 45px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+
+/*.container button.hidden{
+    background-color: transparent;
+    border-color: #fff;
+}*/
+
+.container form{
+    background-color: #111827;
+    color: #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 32px 40px;
+    height: 100%;
+    gap: 12px;
+}
+
+.error { display: none; margin-top: 12px; border-radius: 8px; }
+.error.show {
+  display: block;
+  padding: .75rem 1rem;
+  background: rgba(220,38,38,.12);
+  border: 1px solid rgba(220,38,38,.35);
+  color: #fecaca;
+  font-size: .95rem;
+}
+

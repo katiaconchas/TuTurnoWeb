@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuTurno — Crear supervisor</title>
+
+  <!-- RUTA CORRECTA al CSS del header -->
+  <link rel="stylesheet" href="../components/styleheader.css">
+  <link rel="stylesheet" href="./crear-supervisor.css">
+
+
+  <!-- Firebase primero -->
+  <script type="module" src="../scripts/firebaseconect.js"></script>
+
+  <!-- Loader del header -->
+  <script type="module" src="../components/header-loader.js"></script>
+
+  <!-- 👇 TU JS DE LA VISTA (RUTA CORRECTA, está en la MISMA carpeta que el HTML) -->
+  <script type="module" src="../scripts/crear-supervisor.js"></script>
+</head>
+<body>
+  <!-- Fallback: si por alguna razón el loader no insertó el header, lo hacemos aquí -->
+<script type="module">
+  // espera a que el loader intente insertarlo
+  await new Promise(r => setTimeout(r, 0));
+
+  if (!document.querySelector(".app-header")) {
+    try {
+      // estamos en /usuarios, así que el header está una carpeta arriba
+      const res = await fetch("../components/header.html", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+      const html = await res.text();
+      document.body.insertAdjacentHTML("afterbegin", html);
+
+      // inicializa los menús
+      const mod = await import("../components/header.js");
+      mod.initHeader();
+      console.log("[CrearSupervisor] Header insertado por fallback ✅");
+    } catch (e) {
+      console.error("[CrearSupervisor] Fallback de header falló:", e);
+    }
+  }
+</script>
+
+  <main class="container">
+    <h1>Crear supervisor</h1>
+
+    <form id="form-crear" class="card">
+      <div class="grid">
+        <div class="field">
+          <label for="nombres">Nombres</label>
+          <input id="nombres" type="text" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+          <label for="apellidos">Apellidos</label>
+          <input id="apellidos" type="text" autocomplete="off" required>
+        </div>
+
+        <div class="field">
+          <label for="correo">Correo</label>
+          <input id="correo" type="email" autocomplete="off" required>
+          
+        </div>
+
+        <div class="field">
+          <label for="estado">Estado</label>
+          <select id="estado">
+            <option value="activo" selected>activo</option>
+            <option value="inactivo">inactivo</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pass">Contraseña (mín. 6)</label>
+          <input id="pass" type="password" minlength="6" required>
+        </div>
+
+        <div class="field">
+          <label for="rut">RUT (con o sin puntos/guion)</label>
+          <input id="rut" type="text" placeholder="12.345.678-5" required>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-crear" type="submit">Crear supervisor</button>
+      </div>
+
+      <p id="msg" class="msg" hidden></p>
+    </form>
+  </main>
+</body>
+</html>

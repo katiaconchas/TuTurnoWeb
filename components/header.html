@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/styleheader.css" />
+  <script type="module" src="components/header.html"></script>
+
+  <title>TuTurno</title>
+</head>
+<body>
+
+
+  <header class="app-header">
+  <!-- Botón hamburguesa -->
+  <button class="hamburger" aria-label="Abrir menú" aria-expanded="false">
+    <span></span>
+    <span></span><span></span>
+  </button>
+    <!-- Nombre de cuenta -->
+  <span id="accountName" class="account-name" title=""></span>
+
+  <!-- Marca -->
+  <a href="/home.html" class="brand">
+    <img src="/TuTurnoLogo.png" alt="Logo de TuTurno" />
+    <h2 class="nombre-empresa">Tu Turno Web</h2>
+  </a>
+
+<nav class="drawer" hidden>
+  <div class="drawer-inner">
+    <!-- Columna izquierda: secciones -->
+    <ul class="primary">
+      <li data-section="reportes">📊 Reportes</li>
+      <li data-section="usuarios">👤 Usuarios</li>
+      <li data-section="grupos">🧩 Grupos</li>
+      <li data-section="planificaciones">🗓️ Planificaciones</li>
+      <li data-section="config">⚙️ Configuraciones</li>
+    </ul>
+
+    <!-- Columna derecha: submenú dinámico -->
+    <div class="secondary">
+      <h4 id="sec-title"></h4>
+      <div id="submenu" class="submenu"></div>
+    </div>
+  </div>
+
+  <!-- botón cerrar sesión -->
+  <button id="logout-btn" class="logout-btn">CERRAR SESIÓN</button>
+</nav>
+  <!-- Overlay para cerrar clickeando fuera -->
+  <div class="backdrop" hidden></div>
+</header>
+
+
+  <script>
+    const btn = document.querySelector('.hamburger');
+    const drawer = document.querySelector('.drawer');
+
+    // Función para abrir/cerrar menú
+    function toggleDrawer(forceClose = false) {
+      const open = btn.getAttribute('aria-expanded') === 'true';
+      const shouldOpen = forceClose ? false : !open;
+      btn.setAttribute('aria-expanded', shouldOpen);
+      drawer.hidden = !shouldOpen;
+      drawer.classList.toggle('open', shouldOpen);
+      document.body.classList.toggle('no-scroll', shouldOpen);
+    }
+
+    // Evento al hacer click en la hamburguesa
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); // evita que se cierre al hacer click en el propio botón
+      toggleDrawer();
+    });
+
+    // Cerrar menú al hacer click en un enlace del drawer
+    drawer.addEventListener('click', (e) => {
+      if (e.target.tagName === 'A') toggleDrawer(true);
+    });
+
+    // 🔹 NUEVO: cerrar al hacer click fuera del drawer
+    document.addEventListener('click', (e) => {
+      const isClickInsideDrawer = drawer.contains(e.target);
+      const isClickOnButton = btn.contains(e.target);
+
+      // Si el menú está abierto y el click fue fuera de él → cerrar
+      if (!isClickInsideDrawer && !isClickOnButton && drawer.classList.contains('open')) {
+        toggleDrawer(true);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!-- home.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuTurno - Inicio</title>
+
+  <!-- CSS correcto -->
+  <link rel="stylesheet" href="/components/styleheader.css" />
+
+  <!-- Quita este si vas a usar el loader inline de abajo -->
+  <!-- <script type="module" src="/components/header-loader.js"></script> -->
+</head>
+<body>
+  <div id="header-container"></div>
+
+  <main>
+    <h1>Inicio</h1>
+  </main>
+    <!-- Fallback: si por alguna razón el loader no insertó el header, lo hacemos aquí -->
+<script type="module">
+  // espera a que el loader intente insertarlo
+  await new Promise(r => setTimeout(r, 0));
+
+  if (!document.querySelector(".app-header")) {
+    try {
+      // estamos en /usuarios, así que el header está una carpeta arriba
+      const res = await fetch("../components/header.html", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+      const html = await res.text();
+      document.body.insertAdjacentHTML("afterbegin", html);
+
+      // inicializa los menús
+      const mod = await import("../components/header.js");
+      mod.initHeader();
+      console.log("");
+    } catch (e) {
+      console.error("");
+    }
+  }
+</script>
+</body>
+</html>

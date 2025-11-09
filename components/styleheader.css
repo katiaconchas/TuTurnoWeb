@@ -1,0 +1,291 @@
+* { box-sizing: border-box; }
+body {
+  font-family: sans-serif;
+  margin: 0;
+}
+a {
+  text-decoration: none;
+  color: black;
+}
+
+.drawer[hidden], .backdrop[hidden] { display: none !important; }
+.account-name { font-weight:600; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 70px;
+  padding: 10px 16px;
+  background-color: #14B8A6;
+}
+
+/* Marca (derecha) */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand img {
+  height: 50px;
+}
+.nombre-empresa {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Botón hamburguesa */
+.hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.hamburger span {
+  width: 26px;
+  height: 3px;
+  background: #111827;
+  border-radius: 2px;
+}
+
+/* Drawer lateral */
+.drawer {
+  position: fixed;
+  inset: 0 40% 0 0;
+  max-width: 320px;
+  background: #F3F4F6;
+  box-shadow: 2px 0 16px rgba(0,0,0,.2);
+  padding: 80px 20px 20px;
+  transform: translateX(-100%);
+  transition: transform .25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 1000;
+}
+.drawer a {
+  font-weight: 600;
+  padding: 10px 8px;
+  border-radius: 8px;
+}
+.drawer a:hover {
+  background: #e2e7eb;
+}
+
+/* Estado abierto */
+.drawer.open {
+  transform: translateX(0);
+}
+.no-scroll {
+  overflow: hidden;
+}
+
+@media (min-width: 700px) {
+  .drawer { inset: 0 60% 0 0; max-width: 360px; }
+}
+
+
+/* Overlay */
+.backdrop{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  z-index: 900;         /* debajo del drawer (1000) */
+}
+.backdrop[hidden]{ display: none; }
+
+.logout-btn {
+  background-color: #14B8A6;   /* Turquesa (igual al header) */
+  color: #111827;              /* Texto negro */
+  font-weight: 700;
+  font-family: inherit;
+  padding: 12px 32px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  align-self: center;          /* Centra dentro del menú */
+  margin-top: 20px;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+/* Hover suave */
+.logout-btn:hover {
+  background-color: #10A090;  /* un poco más oscuro */
+  transform: scale(1.03);
+}
+
+/* ====== Menú en acordeón ====== */
+.menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.menu-section { background: #fff; border-radius: 10px; overflow: hidden; }
+
+/* Cabecera de sección */
+.section-toggle{
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #E5E7EB;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  text-align: left;
+  font-family: inherit;
+}
+.section-toggle:hover{ background: #DBDEE3; }
+
+/* Flecha */
+.section-toggle .chevron{
+  width: 10px; height: 10px;
+  border-right: 2px solid #111827;
+  border-bottom: 2px solid #111827;
+  transform: rotate(-45deg);
+  transition: transform .2s ease;
+}
+.section-toggle[aria-expanded="true"] .chevron{
+  transform: rotate(135deg);
+}
+
+/* Contenido de sección */
+.section-content{
+  display: grid;
+  grid-auto-rows: minmax(0, auto);
+  gap: 6px;
+  padding: 10px 10px 14px;
+  background: #F9FAFB;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .25s ease;
+}
+.section-content.open{ max-height: 600px; } /* suficiente para expandir */
+
+/* Layout 2 columnas dentro del drawer */
+.drawer{ inset:0 auto 0 0; width:min(680px, 92vw); }      /* ancho mayor, tipo app */
+.drawer-inner{ display:flex; height:100%; }
+
+/* Columna izquierda (secciones) */
+.primary{
+  width: 220px;
+  margin:0; padding:10px;
+  background:#E5E7EB;           /* panel izq */
+  list-style:none;
+  overflow:auto;
+}
+.primary li{
+  padding:12px 10px;
+  border-radius:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.primary li:hover{ background:#DBDEE3; }
+.primary li.active{
+  background:#14B8A6; color:#111827;   /* seleccionado en turquesa */
+}
+
+/* Columna derecha (submenú) – ancho al contenido */
+.secondary{
+  flex: 0 0 auto;          /* que no se estire */
+  width: max-content;       /* se ajusta al texto */
+  min-width: max-content;   /* evita que colapse */
+  background:#F9FAFB;
+  padding:14px;
+  display:flex; 
+  flex-direction:column;
+  overflow:auto;
+  border-left:1px solid #e5e7eb;
+}
+
+/* Contenedor y links del submenú: no dividir líneas */
+.submenu{ width: max-content; }
+.submenu a{
+  display: block;
+  white-space: nowrap;      /* todo en una línea */
+  padding:10px 10px;
+  border-radius:8px;
+  font-weight:600;
+}
+.submenu a:hover{ background:#e2e7eb; }
+
+.secondary h4{ 
+  margin:4px 0 12px; 
+  font-size:16px; 
+  white-space: nowrap;      /* título sin quiebre */
+}
+
+/* --- Drawer: invisible y sin capturar clics cuando está cerrado --- */
+.drawer{
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  background: #F9FAFB;
+  box-shadow: 2px 0 16px rgba(0,0,0,.2);
+  transform: translateX(-100%);      /* fuera de pantalla */
+  visibility: hidden;                 /* no visible */
+  pointer-events: none;               /* no bloquea la página */
+  transition: transform .25s ease, visibility 0s linear .25s;
+  z-index: 1000;
+}
+
+/* Abierto */
+.drawer.open{
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform .25s ease;
+}
+
+/* El overlay solo existe cuando no está hidden */
+.backdrop[hidden]{ display: none !important; }
+
+/* --- SOLO columna secundaria: ancho al texto y sin quiebres --- */
+.drawer .secondary{
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: max-content;
+}
+.drawer .secondary h4,
+.drawer .submenu,
+.drawer .submenu a{
+  white-space: nowrap;
+}
+
+/* Evita que la columna izquierda se achique (no cambia su ancho actual) */
+.drawer .primary{ flex-shrink: 0; }
+
+/* === Ajustes finos del drawer (sin tocar la columna izquierda) === */
+
+/* Define solo para el cálculo del ancho total del panel */
+:root{
+  /* ancho mínimo que quieres para la COLUMNA SECUNDARIA (ajusta a gusto) */
+  --secondary-min: 420px;  /* sube a 440/480 si aún se corta algo */
+  /* ancho aproximado de tu columna izquierda, solo para calcular el total */
+  --primary-width: 290px;  /* si tu izquierda es distinta, cámbialo aquí */
+}
+
+/* Ensancha el cuadro blanco (columna derecha) */
+.drawer .secondary{
+  min-width: var(--secondary-min) !important;
+  padding-right: 24px;                /* un poco de aire a la derecha */
+  background: #F9FAFB;                /* mismo fondo, se ve uniforme */
+  white-space: nowrap;                 /* no partir líneas */
+}
+
+/* Asegura que el panel completo cubra más hacia la derecha */
+.drawer{
+  width: calc(var(--primary-width) + var(--secondary-min)) !important;
+  max-width: 92vw;                     /* no exceder pantalla */
+}
+
+/* (Opcional) por si algún enlace venía con reglas que forzaban cortes */
+.drawer .submenu a,
+.drawer .secondary h4{
+  white-space: nowrap !important;
+  overflow: visible !important;
+}

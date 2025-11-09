@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu Turno Web</title>
+  <link rel="stylesheet" href="login.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="form-container sign-in">
+      <form id="loginForm" autocomplete="on">
+        <h1>Iniciar sesión</h1>
+        <span>Usa tu correo y contraseña</span>
+
+        <input type="email" id="loginEmail" name="email" placeholder="ejemplo@email.com"
+               autocomplete="username" required>
+        <input type="password" id="loginPassword" name="password" placeholder="password"
+               autocomplete="current-password" required>
+        <button id="loginButton" type="submit">Iniciar sesión</button>
+        <p id="loginError" style="color:#f87171;"></p>
+
+        <!--Mensaje de error-->
+        <p id="loginErrorMessage" role="alert" aria-live="assertive" class="error"></p>
+      </form>
+
+    </div>
+  </div>
+
+  <script type="module" src="./scripts/firebaseconect.js"></script>
+  <script type="module" src="./scripts/autenticacion.js"></script>
+
+  
+</body>
+</html>

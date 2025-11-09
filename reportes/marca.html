@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TuTurno — Listado marcaje</title>
+
+  <link rel="stylesheet" href="../../components/styleheader.css">
+  <link rel="stylesheet" href="./marcaje.css" />
+  <script type="module" src="../scripts/firebaseconect.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <div id="header-container"></div>
+  <main class="container">
+    <h1>Usuarios - Listado marcaje</h1>
+
+    <div class="toolbar">
+      <label>RUT:
+        <input id="f-rut" list="rut-list" placeholder="12.345.678-9" />
+        <datalist id="rut-list"></datalist>
+      </label>
+
+      <label>Fecha:
+        <input type="date" id="f-fecha">
+      </label>
+
+      <button id="btn-cargar">Cargar</button>
+      <div class="grow"></div>
+      <button id="btn-excel">Exportar Excel</button>
+      <button id="btn-pdf">Exportar PDF</button>
+    </div>
+
+    <div class="table-wrap" >
+      <table class="tt-table" aria-label="Listado de marcajes">
+        <thead>
+          <tr>
+            <th>RUT</th>
+            <th>Nombre</th>
+            <th>Fecha turno (AAAA-MM-DD)</th>
+
+            <th>Entrada</th>
+            <th class="col-detalle">Entrada (coord)</th>
+
+            <th>Colación (inicio)</th>
+            <th class="col-detalle">Colación ini (coord)</th>
+
+            <th>Colación (fin)</th>
+            <th class="col-detalle">Colación fin (coord)</th>
+
+            <th>Salida</th>
+            <th class="col-detalle">Salida (coord)</th>
+
+            <th>Horas trabajadas</th>
+
+            <th class="col-detalle">Dispositivo</th>
+
+            <th style="width:36px"></th> <!-- acciones por fila -->
+          </tr>
+        </thead>
+        <tbody id="tbody-marcajes">
+          <tr><td colspan="14" style="text-align:center;opacity:.7">Selecciona RUT (opcional), fecha y presiona Cargar</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!--panel lateral (drawer) para detalle de una fila-->
+  <aside id="tt-drawer" class="tt-ctl-drawer hidden" aria-hidden="true">
+    <div class="tt-ctl-drawer-head">
+      <strong>Detalle de marcajes</strong>
+      <button id="tt-drawer-close" class="tt-ctl-icon" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="tt-drawer-body" class="tt-ctl-drawer-body"></div>
+  </aside>
+
+  <script>
+  // Config header y barra menú
+  const isInSubdir = location.pathname.split('/').filter(Boolean).length > 1;
+  const base = isInSubdir ? '../' : '';
+  const headerPath = base + 'components/header.html';
+
+  console.log('[HeaderLoader] base:', base, 'path:', headerPath);
+
+  (async () => {
+    try {
+      const r = await fetch(headerPath, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.statusText);
+      const html = await r.text();
+
+      const mount = document.getElementById('header-container');
+      if (!mount) throw new Error('No existe #header-container');
+
+      mount.innerHTML = html;
+
+      if (typeof window.initHeader !== 'function') {
+        console.error('initHeader no está definido. ¿Cargaste components/header.js con defer?');
+      } else {
+        window.initHeader();
+        console.log('[HeaderLoader] Header inicializado OK');
+      }
+    } catch (err) {
+      console.error('[HeaderLoader] Error:', err);
+    }
+  })();
+</script>
+  <script type="module" src="./marcas-turnos.js"></script>
+  <script type="module" src="/../components/header-loader.js" defer></script>
+</body>
+</html>
